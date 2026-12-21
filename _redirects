@@ -1,0 +1,22 @@
+# João Protásio | Migração do WordPress antigo para a nova página estática
+# Sintaxe para Cloudflare Pages e Netlify. Em Apache/LiteSpeed, use .htaccess.
+# Em Nginx ou outro servidor, replique a tabela de redirecionamentos do README.
+
+/sobre-mim/ /#sobre 301
+/sobre-mim /#sobre 301
+/servicos/ /#servicos 301
+/servicos /#servicos 301
+/contato/ /#contato 301
+/contato /#contato 301
+/saas/ /#servicos 301
+/saas /#servicos 301
+/plugins/ /#servicos 301
+/plugins /#servicos 301
+/author/protasiojr/ /#sobre 301
+/author/protasiojr /#sobre 301
+/wp-sitemap.xml /sitemap.xml 301
+/wp-sitemap-posts-page-1.xml /sitemap.xml 301
+/wp-sitemap-users-1.xml /sitemap.xml 301
+/sitemap_index.xml /sitemap.xml 301
+/feed/ / 301
+/comments/feed/ / 301

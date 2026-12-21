@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 128 420 281">
+  <defs><linearGradient id="blue" x2="0" y2="1">
+    <stop stop-color="#4dc8ff"/><stop offset="1" stop-color="#1560ff"/>
+  </linearGradient></defs>
+  <path fill="url(#blue)" d="M174 131h111l-95 132 12-72h-41Z"/>
+  <path fill="#fafcff" d="M301 131h74c118 0 118 184-5 184h-46l-16 91h-60l18-112q5-34 38-34h65c46 0 48-69 0-69H261l-21 134q-15 81-97 81H48l35-57h61q31 0 37-35l4-22Z"/>
+</svg>

@@ -1,0 +1,50 @@
+# João Protásio | Apache 2.4 / LiteSpeed
+# Use este arquivo somente se a hospedagem for Apache ou LiteSpeed e permitir .htaccess.
+# Em Cloudflare Pages ou Netlify, use _redirects e _headers.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Se um dia o subdomínio www existir, ele redireciona para o host canônico sem www.
+  RewriteCond %{HTTP_HOST} ^www\.joaoprotasiodaluzjunior\.com\.br$ [NC]
+  RewriteRule ^ https://joaoprotasiodaluzjunior.com.br%{REQUEST_URI} [R=301,L,NE]
+
+  # Páginas do WordPress antigo para as âncoras equivalentes na nova página.
+  RewriteRule ^sobre-mim/?$ /#sobre [R=301,L,NE]
+  RewriteRule ^servicos/?$ /#servicos [R=301,L,NE]
+  RewriteRule ^contato/?$ /#contato [R=301,L,NE]
+  RewriteRule ^saas/?$ /#servicos [R=301,L,NE]
+  RewriteRule ^plugins/?$ /#servicos [R=301,L,NE]
+  RewriteRule ^author/protasiojr/?$ /#sobre [R=301,L,NE]
+
+  # Sitemaps e feeds do WordPress antigo.
+  RewriteRule ^wp-sitemap\.xml$ /sitemap.xml [R=301,L]
+  RewriteRule ^wp-sitemap-posts-page-1\.xml$ /sitemap.xml [R=301,L]
+  RewriteRule ^wp-sitemap-users-1\.xml$ /sitemap.xml [R=301,L]
+  RewriteRule ^sitemap_index\.xml$ /sitemap.xml [R=301,L]
+  RewriteRule ^(?:comments/)?feed/?$ / [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+  ExpiresByType text/javascript "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/plain "access plus 1 hour"
+</IfModule>

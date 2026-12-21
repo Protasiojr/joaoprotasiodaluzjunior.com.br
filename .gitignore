@@ -1,0 +1,10 @@
+.vercel/
+node_modules/
+debug.log
+tmp/
+previas/
+modelo-3d/visualizar.html
+modelo-3d/previa.png
+Joao-Protasio-Animado.html
+Joao-Protasio-8K.html
+joao-protasio-site.zip

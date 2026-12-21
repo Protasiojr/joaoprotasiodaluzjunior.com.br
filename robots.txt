@@ -1,0 +1,5 @@
+# João Protásio | Desenvolvimento de sites e sistemas
+User-agent: *
+Allow: /
+
+Sitemap: https://joaoprotasiodaluzjunior.com.br/sitemap.xml

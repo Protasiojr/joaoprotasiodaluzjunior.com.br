@@ -1,0 +1,14 @@
+{
+  "name": "joao-protasio-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/effects.js --bundle --loader:.glb=binary --minify --target=es2020 --outfile=assets/js/effects.js && node src/export.cjs"
+  },
+  "dependencies": {
+    "motion": "12.23.24",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11"
+  }
+}
