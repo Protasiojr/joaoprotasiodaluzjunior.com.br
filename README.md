@@ -9,11 +9,11 @@ npm install
 npm run build
 ```
 
-Abra `index.html` em um servidor estático. O build gera `assets/js/effects.js`. Para criar também as versões HTML portáteis, o script de build executa `src/export.cjs`.
+O build gera o Zoom Infinito em `dist/index.html`. Sirva a pasta `dist` para testar a versão de produção. Para gerar a prévia portátil, execute `npm run build:preview`. O comando `npm run build:original` mantém disponível o build da versão anterior.
 
 ## Publicação
 
-O site está publicado em [site-joaoprotasiojr.vercel.app](https://site-joaoprotasiojr.vercel.app). O comando `node src/prepare-vercel.cjs` prepara a saída estática para uma publicação com `vercel deploy --prebuilt --prod` no projeto vinculado.
+O site está publicado em [site-joaoprotasiojr.vercel.app](https://site-joaoprotasiojr.vercel.app). A configuração em `vercel.json` usa `npm run build` e publica a pasta `dist`. As transições ficam em `src/zoom`.
 
 ## Créditos
 

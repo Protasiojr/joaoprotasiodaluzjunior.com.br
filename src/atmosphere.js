@@ -35,12 +35,15 @@ void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`;
 // The volume is slower than the stars and can be sampled at a separate cadence.
 export function clouds(renderer,u,lite,ultra){
   const target=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
+  const tileScale={value:new T.Vector2(1,1)},tileOffset={value:new T.Vector2()};
+  const tile={tileScale,tileOffset};
   const layer=new T.Scene(), quad=new T.PlaneGeometry(2,2);
   const cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const pass=new T.ShaderMaterial({
-    depthWrite:false,depthTest:false,uniforms:u,vertexShader:fullscreen,
+    depthWrite:false,depthTest:false,uniforms:{...u,...tile},vertexShader:fullscreen,
     fragmentShader:noiseGLSL+`
     varying vec2 v;
+    uniform vec2 tileScale,tileOffset;
     uniform float seconds,aspect,travel,phase;
     uniform vec2 pointer;
     float density(vec3 p) {
@@ -54,7 +57,9 @@ export function clouds(renderer,u,lite,ultra){
       return smoothstep(.43,.69,f)*(.44+2.2*abs(n-.51))+folds*.31;
     }
     void main(){
-      vec2 q=(v-.5)*vec2(aspect,1.);
+      vec2 coord=v*tileScale+tileOffset;
+      if(tileScale.x<.999)coord=.945*coord+.0275+.013*pointer+vec2(sin(seconds*.089)*.007,0.);
+      vec2 q=(coord-.5)*vec2(aspect,1.);
       vec3 ro=vec3(pointer*.24+vec2(.33*sin(phase),travel*.28),seconds*.021+phase*.5);
       vec3 ray=normalize(vec3(q*1.16,1.));
       vec3 sum=vec3(0.);
@@ -79,18 +84,19 @@ export function clouds(renderer,u,lite,ultra){
       }
       vec3 tint=.6+.4*cos(phase+vec3(0.,1.,3.));
       vec3 sky=vec3(.007,.012,.042)+sum*(.84+tint*.32);
-      sky*=.6+.4*smoothstep(.05,.75,v.x);
+      sky*=.6+.4*smoothstep(.05,.75,coord.x);
       gl_FragColor=vec4(sky,1.);
     }`,defines:{STEPS:ultra?24:lite?11:16}
   });
   layer.add(new T.Mesh(quad,pass));
   const backdrop=new T.Mesh(quad,new T.ShaderMaterial({
-    depthWrite:false,depthTest:false,uniforms:{...u,clouds:{value:target.texture}},
+    depthWrite:false,depthTest:false,uniforms:{...u,...tile,clouds:{value:target.texture}},
     vertexShader:fullscreen,
-    fragmentShader:`varying vec2 v; uniform sampler2D clouds; uniform vec2 pointer; uniform float seconds;
+    fragmentShader:`varying vec2 v; uniform sampler2D clouds; uniform vec2 pointer,tileScale,tileOffset; uniform float seconds;
       void main(){
-        vec2 st=.945*v+.0275+.013*pointer+vec2(sin(seconds*.089)*.007,0.);
-        vec3 c=texture2D(clouds,st).rgb;
+        vec2 coord=v*tileScale+tileOffset;
+        vec2 st=.945*coord+.0275+.013*pointer+vec2(sin(seconds*.089)*.007,0.);
+        vec3 c=texture2D(clouds,tileScale.x<.999?v:st).rgb;
         float d=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
         gl_FragColor=vec4(c+(d-.5)/255.,1.);
       }`
@@ -98,8 +104,10 @@ export function clouds(renderer,u,lite,ultra){
   backdrop.frustumCulled=false;
   backdrop.renderOrder=-500;
   let last=-1;
-  return {backdrop,resize(w,h){
-    const ratio=Math.min(1,(ultra?2304:lite?368:800)/Math.max(w,h));
+  return {backdrop,setTile(x=0,y=0,sx=1,sy=1){
+    tileOffset.value.set(x,y);tileScale.value.set(sx,sy);last=-1;
+  },resize(w,h,exact=false){
+    const ratio=exact?1:Math.min(1,(ultra?2304:lite?368:800)/Math.max(w,h));
     target.setSize(Math.max(2,Math.floor(w*ratio)),Math.max(2,Math.floor(h*ratio)));
     last=-1;
   },update(time,force){

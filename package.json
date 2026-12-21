@@ -2,7 +2,9 @@
   "name": "joao-protasio-portfolio",
   "private": true,
   "scripts": {
-    "build": "esbuild src/effects.js --bundle --loader:.glb=binary --minify --target=es2020 --outfile=assets/js/effects.js && node src/export.cjs"
+    "build": "node src/zoom/build.cjs --site",
+    "build:preview": "node src/zoom/build.cjs",
+    "build:original": "esbuild src/effects.js --bundle --loader:.glb=binary --minify --target=es2020 --outfile=assets/js/effects.js && node src/export.cjs"
   },
   "dependencies": {
     "motion": "12.23.24",
