@@ -1,0 +1,86 @@
+/* Only loaded by Zoom Infinito.html */
+html {scroll-behavior:auto}
+main {padding-top:var(--header-h);overflow:clip;overflow-anchor:none}
+.chapter,.chapter.section {display:block;min-height:0;padding:0;overflow:visible;isolation:auto}
+.zoom-slot {position:relative;width:100%}
+.zoom-plane {
+  position:absolute;inset:0 0 auto;
+  transform-origin:50% 0;
+  min-height:var(--view);display:grid;align-content:center;
+  grid-template-columns:minmax(0,1fr);padding:clamp(24px,5svh,64px) 0;
+  backface-visibility:hidden;
+}
+[data-motion="on"] .zoom-plane {position:fixed;top:var(--header-h)}
+.contact .zoom-plane {padding-bottom:0}
+.contact .site-footer {margin-top:clamp(42px,8vh,112px)}
+.zoom-plane.moving * {backdrop-filter:none!important}
+.zoom-slot.offscreen .zoom-plane {visibility:hidden;pointer-events:none}
+.zoom-plane.moving {will-change:transform,opacity}
+.zoom-plane.moving .service-card,.zoom-plane.moving .step,.zoom-plane.moving .case {transition:none}
+.opening .zoom-plane {padding:0}
+.opening .hero {padding-top:0;overflow:visible;background:none}
+.opening .hero::before {background:linear-gradient(90deg,#040615a3,transparent 61%)}
+.opening .hero-grid {min-height:calc(var(--view) - 90px)}
+.opening .hero-copy {padding-block:clamp(18px,4vh,58px)}
+.zoom-plane .split {margin-bottom:0;min-height:0}
+.zoom-plane .split h2 {font-size:clamp(2.4rem,4.65vw,5rem);letter-spacing:-.05em}
+.projects-bg {display:none}
+.zoom-plane .faq-intro {position:relative;top:0}
+.contact .zoom-plane {padding-top:clamp(144px,26vh,310px)}
+.contact .sunrise {top:clamp(108px,21vh,230px)}
+.zoom-plane .services-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.zoom-plane .cases {grid-template-columns:repeat(2,minmax(0,1fr))}
+.zoom-plane .case {grid-column:auto}
+.zoom-plane .cases-note {margin-bottom:0}
+.zoom-plane .case-visual {aspect-ratio:2.25}
+.zoom-plane .case-frame {max-width:77%;margin-inline:auto}
+.zoom-plane .case-body {padding:clamp(18px,2.2vw,32px)}
+.zoom-plane .services-note,.zoom-plane .process-cta {margin-top:24px}
+.zoom-plane .service-art {height:clamp(128px,18vh,190px)}
+.zoom-plane .eyebrow {letter-spacing:.13em}
+.zoom-plane .astro {isolation:isolate}
+.zoom-plane .zoom-action {
+  display:inline-flex;align-items:center;gap:12px;
+  font:500 13px var(--font-mono);color:#c6eaff;
+  background:transparent;border:0;padding:15px 0;margin-top:16px;
+  cursor:pointer;transition:color .2s;
+}
+.zoom-action::after {content:"↓";font-size:18px;line-height:1;color:var(--tint);transition:translate .25s}
+.zoom-action:hover::after {translate:0 4px}
+.zoom-action:hover {color:white}
+.zoom-plane .zoom-label {color:var(--tint);font:500 .76rem var(--font-mono);
+  margin:0 0 22px;text-transform:uppercase;letter-spacing:.13em}
+.zoom-plane .zoom-label::before {content:"";background:currentColor;display:inline-block;
+  width:24px;height:1px;vertical-align:middle;margin-right:12px}
+.zoom-plane .singularity {width:126%;margin-inline:-13%}
+.zoom-plane .faq-grid {align-items:center}
+.zoom-plane .saturn {max-width:455px;margin-inline:auto}
+.zoom-plane .hero-visual {translate:0 8%}
+.zoom-plane .galaxy {top:27%}
+.simple-space .galaxy canvas,.simple-space .sunrise canvas {width:100%;height:100%;position:absolute;inset:0}
+.simple-space .galaxy {rotate:0deg}
+.zoom-slot.offscreen * {animation-play-state:paused!important}
+@media(max-width:1059px){
+  .zoom-plane .services-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+  .zoom-plane {padding-block:32px 86px}
+  .opening .hero-grid {min-height:0}
+  .opening .hero-copy {padding:30px 0 0}
+  .opening .hero-visual {translate:0;margin-top:clamp(60px,18vw,100px)}
+  .opening .galaxy {top:auto;bottom:min(69vw,430px)}
+  .zoom-plane .split h2 {font-size:clamp(2.1rem,8.8vw,3.8rem)}
+  .zoom-plane .singularity {width:108%;margin-inline:0}
+  .zoom-plane .saturn {max-width:340px;margin-inline:0}
+  .projects .zoom-plane .section-head {gap:14px}
+  .zoom-plane .case-frame {max-width:90%}
+  .zoom-plane .cases {grid-template-columns:1fr}
+  .zoom-plane .case-visual {aspect-ratio:1.6}
+  .zoom-plane .service-art {height:135px}
+  .contact .zoom-plane {padding-top:170px}
+}
+@media(max-width:630px){.zoom-plane .services-grid {grid-template-columns:1fr}}
+@media print {
+  .zoom-slot {height:auto!important}
+  .zoom-plane {position:static!important;opacity:1!important;visibility:visible!important;transform:none!important}
+}

@@ -1,0 +1,29 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "X-Frame-Options", "value": "SAMEORIGIN"},
+        {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+        {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()"}
+      ]
+    }
+  ],
+  "redirects": [
+    {"source": "/sobre-mim", "destination": "/#sobre", "permanent": true},
+    {"source": "/servicos", "destination": "/#servicos", "permanent": true},
+    {"source": "/contato", "destination": "/#contato", "permanent": true},
+    {"source": "/saas", "destination": "/#servicos", "permanent": true},
+    {"source": "/plugins", "destination": "/#servicos", "permanent": true},
+    {"source": "/author/protasiojr", "destination": "/#sobre", "permanent": true},
+    {"source": "/wp-sitemap.xml", "destination": "/sitemap.xml", "permanent": true},
+    {"source": "/wp-sitemap-posts-page-1.xml", "destination": "/sitemap.xml", "permanent": true},
+    {"source": "/wp-sitemap-users-1.xml", "destination": "/sitemap.xml", "permanent": true},
+    {"source": "/sitemap_index.xml", "destination": "/sitemap.xml", "permanent": true},
+    {"source": "/feed", "destination": "/", "permanent": true},
+    {"source": "/comments/feed", "destination": "/", "permanent": true}
+  ]
+}

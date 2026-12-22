@@ -85,122 +85,107 @@ export function galaxy(u,random,lite){
   }};
 }
 
-// A dark sphere eclipses the far disk. The rear image bends over its pole,
-// while the near side crosses the lower limb with a much flatter projection.
+// A tilted, glowing accretion flow. Sample the gas along the viewing ray,
+// including the far side lifted around the shadow by gravitational lensing.
 export function singularity(u,random,lite){
-  const root=new T.Group();
-  const core=new T.Mesh(new T.SphereGeometry(1,144,96),new T.ShaderMaterial({
-    vertexShader:`varying vec3 N;void main(){
-      N=normalMatrix*normal;
+  const root=new T.Group(),tilt=new T.Group();
+  root.add(tilt);
+  tilt.scale.setScalar(.86);
+  const core=new T.Mesh(new T.SphereGeometry(1,112,80),new T.ShaderMaterial({
+    vertexShader:`varying vec3 n;void main(){
+      n=normalMatrix*normal;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
-    fragmentShader:`varying vec3 N;void main(){
-      vec3 n=normalize(N);
-      float fresnel=pow(1.-max(n.z,0.),2.2);
-      vec3 c=vec3(.003,.006,.018)+vec3(.058,.097,.18)*pow(max(0.,n.y),1.5);
-      c+=mix(vec3(.74,.34,.13),vec3(.28,.54,1.),smoothstep(-.5,.6,n.y))*fresnel;
+    fragmentShader:`varying vec3 n;void main(){
+      vec3 N=normalize(n);
+      float rim=pow(1.-max(N.z,0.),4.);
+      vec3 c=vec3(.006,.002,.004)+vec3(.055,.012,.006)*max(N.y,0.);
+      c+=vec3(.31,.079,.022)*rim;
       gl_FragColor=vec4(c,1.);
     }`
   }));
-  root.add(core);
-  const shade=disk(11.6,u,`
+  tilt.add(core);
+  const haze=disk(12,u,`
     void main(){
-      float r=length(v*vec2(1.,1.53));
-      gl_FragColor=vec4(.009,.016,.045,.81*(1.-smoothstep(.33,1.,r)));
+      vec2 p=v*6.;
+      float r=length(p*vec2(.81,1.65));
+      float n=fbm(vec3(p*2.1,seconds*.037));
+      float mist=exp(-r*r*.19)*smoothstep(.85,1.6,length(p));
+      gl_FragColor=vec4(vec3(.62,.13,.036)*mist*(.18+.54*n),1.);
     }`);
-  shade.material.blending=T.NormalBlending;
-  shade.material.side=T.FrontSide;
-  shade.renderOrder=-3;
-  shade.position.z=-1.22;
-  root.add(shade);
-  const optics={...u,inclination:{value:.155}};
-  const diskLight=disk(11.6,optics,`
-    uniform float inclination;
-    float gaussian(float x){return exp(-x*x);}
-    // Coordinates on a differentially rotating annulus. Compress the radial
-    // coordinate to preserve detail near the inner edge of the disk.
-    float streams(float r,float a){
-      float l=log(max(r,.9));
-      float orbit=a+seconds*1.48/pow(max(r,1.),1.28)-l*1.4;
-      vec3 p=vec3(cos(orbit),sin(orbit),l*8.);
-      float turbulence=fbm(p*1.86+vec3(0.,0.,seconds*.043));
-      float filament=noise3(vec3(p.xy*3.,p.z*8.+turbulence*3.));
-      float bands=.5+.5*sin(l*143.+7.*turbulence+sin(orbit*3.));
-      float weight=1.-smoothstep(.035,.095,fwidth(l));
-      return .26+1.05*turbulence*turbulence+
-             weight*(.65*filament*filament+.39*bands*bands);
-    }
+  haze.position.z=-1.3;
+  haze.renderOrder=-2;
+  tilt.add(haze);
+  const volume=new T.Mesh(new T.PlaneGeometry(12,12),new T.ShaderMaterial({
+    uniforms:u,transparent:true,depthWrite:false,depthTest:false,
+    blending:T.AdditiveBlending,defines:{SAMPLES:lite?36:64},
+    vertexShader:diskVertex,
+    fragmentShader:noiseGLSL+`varying vec2 v;uniform float seconds;
+      float gasNoise(vec3 p){
+        return .57*noise3(p)+.28*noise3(p*2.07+8.3)+.15*noise3(p*4.19+19.7);
+      }
+      void main(){
+        vec2 p=v*6.;
+        float x=p.x,y=p.y;
+        float bound=length(p*vec2(.96,2.0));
+        if(bound>5.65)discard;
+        float shadow=dot(p,p);
+        float front=shadow<1.?sqrt(1.-shadow):-6.;
+        float stepZ=11.4/float(SAMPLES);
+        float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+        vec3 light=vec3(0.);
+        float trans=1.;
+        for(int i=0;i<SAMPLES;i++){
+          float z=5.7-(float(i)+.43+.14*jitter)*stepZ;
+          if(z<front)break;
+          float r=length(vec2(x,z));
+          if(r<1.13||r>5.55)continue;
+          float a=atan(z,x)+seconds*.72/pow(r,1.35);
+          float lift=1.22*exp(-.37*x*x)*smoothstep(.25,1.25,-z);
+          float mid=-.105*z+lift+.034*sin(2.5*x+z*1.8+seconds*.32);
+          float dy=y-mid;
+          float thick=.073+.027*r;
+          float vert=exp(-dy*dy/(thick*thick));
+          if(vert<.002)continue;
+          vec3 q=vec3(cos(a)*3.1,sin(a)*3.1,log(r)*12.);
+          float n=gasNoise(q+vec3(0.,0.,seconds*.031));
+          float strands=gasNoise(q*vec3(2.,2.,5.)+n*2.);
+          float bands=.5+.5*sin(log(r)*115.+n*12.+sin(a*4.));
+          float density=vert*(.07+1.5*pow(n,3.)+.85*pow(strands,3.)+.22*bands*bands);
+          density*=smoothstep(1.13,1.43,r)*(1.-smoothstep(3.4,5.55,r));
+          float heat=exp(-pow(abs(r-1.65)/1.23,2.));
+          vec3 flame=mix(vec3(.98,.27,.035),vec3(1.,.78,.38),heat);
+          flame=mix(flame,vec3(1.,.94,.78),pow(heat,3.)*.8);
+          float alpha=1.-exp(-density*stepZ*3.0);
+          light+=trans*alpha*flame*(.52+heat*1.65)*(.45+1.03*strands);
+          trans*=1.-alpha*.63;
+        }
+        float edge=abs(length(p)-1.018);
+        float photon=exp(-edge*edge/.0022)*(.28+.72*smoothstep(-.8,.3,y));
+        light+=vec3(1.,.47,.16)*photon*.83;
+        gl_FragColor=vec4(1.-exp(-light*1.18),1.);
+      }`
+  }));
+  volume.renderOrder=2;
+  tilt.add(volume);
+  const sparks=cloud(u,random,lite?6500:22000,`
+    uniform float seconds,px;varying vec4 color;
     void main(){
-      vec2 p=v*5.8;
-      float x=p.x,y=p.y,r=length(p);
-      float fade=1.-smoothstep(3.45,5.64,length(p*vec2(1.,1.67)));
-      if(fade<.001)discard;
-      float x2=x*x;
-      float arch=1.11*exp(-.45*x2-.168*x2*x2);
-      float plane=y+.255+.025*sin(1.6*x+seconds*.32);
-      float above=(plane-arch)/inclination;
-      float below=-plane/(inclination+.025);
-      float farR=length(vec2(x,above));
-      float nearR=length(vec2(x,below));
-      nearR+=smoothstep(3.5,8.5,nearR)*(.64*x+.15*x2);
-      nearR+=.13*sin(2.3*x+seconds*.55+nearR*.9)*smoothstep(2.3,6.,nearR);
-      float rear=streams(farR,atan(above,x));
-      float fore=streams(nearR,atan(-below,x));
-      float backMask=smoothstep(-.78,.53,above)*smoothstep(.98,1.06,r);
-      float frontMask=1.-smoothstep(-.56,.72,plane/inclination);
-      float back=backMask*(gaussian((farR-2.04)/.62)*1.08+
-        .52*gaussian((farR-2.54)/1.43)+.12*gaussian((farR-4.3)/2.9))*rear;
-      float front=frontMask*(1.56*gaussian((nearR-2.10)/.49)+
-        .41*gaussian((nearR-2.48)/.97)+.125*gaussian((nearR-4.3)/3.26))*fore;
-      float left=1.-.18*sin(x*1.55);
-      vec3 ice=vec3(.42,.62,1.);
-      vec3 hot=vec3(1.,.43,.14);
-      vec3 c=back*mix(vec3(.95,1.,1.),ice,smoothstep(1.9,3.1,farR));
-      vec3 nearColor=mix(vec3(1.,.99,1.),vec3(.54,.58,.95),smoothstep(2.2,3.7,nearR));
-      nearColor=mix(nearColor,vec3(1.,.61,.34),smoothstep(3.35,5.8,nearR)*gaussian((x+1.)/2.62));
-      c+=front*nearColor;
-      c*=left;
-      // Photon ring, diffuse blue halo and the secondary image under the shadow.
-      float edge=abs(r-1.017);
-      float warm=1.-smoothstep(-.72,.29,y);
-      vec3 rim=mix(vec3(.58,.78,1.),vec3(1.,.68,.32),warm);
-      c+=rim*(1.38*gaussian(edge/.043)+.62*exp(-edge*8.7));
-      c+=ice*(.38*gaussian((r-1.34)/.69)+.11*gaussian((r-1.3)/1.3))*smoothstep(.97,1.18,r);
-      float side=gaussian((abs(x)-1.49)/.58)*gaussian((y+.185)/.43);
-      c+=mix(hot,vec3(.94,.97,1.),smoothstep(1.12,1.72,abs(x)))*side*.91*smoothstep(1.,1.16,r);
-      c+=ice*.27*gaussian((r-1.05)/.25)*smoothstep(.16,1.,y);
-      c+=hot*(.93*gaussian((r-1.12)/.24)+.42*gaussian((r-1.04)/.5))*warm*smoothstep(.85,1.07,r);
-      float inner=gaussian((y+1.23)/.23)*gaussian((x+.63)/1.67);
-      float sweep=gaussian((nearR-7.8)/1.74)*frontMask*gaussian((x+1.85)/2.8);
-      c+=vec3(1.,.42,.12)*(.49*inner+.52*fore*sweep);
-      c+=vec3(.68,.78,1.)*.22*gaussian((y+.62)/.085)*gaussian(x/2.4);
-      gl_FragColor=vec4(1.-exp(-c*1.18),fade);
-    }`);
-  diskLight.position.z=1.12;
-  diskLight.material.side=T.FrontSide;
-  diskLight.renderOrder=2;
-  root.add(diskLight);
-  const motes=cloud(optics,random,lite?11500:32000,`
-    uniform float seconds,px,inclination;
-    varying vec4 color;
-    void main(){
-      float radius=1.77+pow(position.y,1.52)*4.24;
-      float angle=position.x*6.283185-seconds*1.48/pow(radius,1.28);
-      float x=radius*cos(angle), z=radius*sin(angle);
-      float y=-.255-z*inclination;
-      y+=1.11*exp(-.45*x*x-.168*x*x*x*x)*smoothstep(-.34,.39,-z);
-      y+=(position.z-.5)*.18+.034*sin(4.*angle+radius*8.);
-      float nearSide=smoothstep(-.12,.12,z);
-      float opacity=(1.-smoothstep(2.,5.15,radius))*(.036+.13*pow(position.z,9.));
-      color=vec4(mix(vec3(.49,.72,1.),vec3(1.,.59,.29),nearSide*smoothstep(2.5,4.6,radius)),opacity);
-      gl_PointSize=max(1.,px*(1.12+position.z*1.62));
+      float r=1.25+pow(position.y,1.65)*4.22;
+      float a=position.x*6.283185-seconds*.72/pow(r,1.35);
+      float x=r*cos(a),z=r*sin(a);
+      float lift=1.22*exp(-.37*x*x)*smoothstep(.25,1.25,-z);
+      float y=-.105*z+lift+(position.z-.5)*(.10+.043*r);
+      float hot=exp(-pow(abs(r-1.7)/1.3,2.));
+      color=vec4(mix(vec3(1.,.23,.055),vec3(1.,.83,.46),hot),
+        (.055+.25*pow(position.z,7.))*(1.-smoothstep(3.,5.4,r)));
+      gl_PointSize=max(1.,px*(1.+2.0*position.z*position.z));
       gl_Position=projectionMatrix*modelViewMatrix*vec4(x,y,z,1.);
     }`);
-  motes.renderOrder=3;
-  root.add(motes);
-  return {root,animate(t,x,y){
-    root.rotation.z=-.018+.012*Math.sin(t*.17)+x*.055;
-    optics.inclination.value=.155+.007*Math.sin(t*.22)+.023*y;
+  sparks.renderOrder=3;
+  tilt.add(sparks);
+  return {root,animate(t,x){
+    tilt.rotation.z=-.39+x*.045+.012*Math.sin(t*.19);
   }};
 }
 
