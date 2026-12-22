@@ -4,6 +4,8 @@
   "scripts": {
     "build": "node src/zoom/build.cjs --site",
     "build:preview": "node src/zoom/build.cjs",
+    "package:pm2": "npm run build && node src/zoom/package.cjs",
+    "test:server": "npm run build && node --test test/zoom-server.test.cjs",
     "build:original": "esbuild src/effects.js --bundle --loader:.glb=binary --minify --target=es2020 --outfile=assets/js/effects.js && node src/export.cjs"
   },
   "dependencies": {

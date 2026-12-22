@@ -1,5 +1,6 @@
 .vercel/
 dist/
+release/
 node_modules/
 debug.log
 tmp/
